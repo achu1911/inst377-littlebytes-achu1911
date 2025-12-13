@@ -19,16 +19,31 @@ function Recipes() {
   };
 
   const searchRecipes = async () => {
-    if (ingredients.length === 0) return;
-    setLoading(true);
+  if (ingredients.length === 0) return;
 
+  setLoading(true);
+
+  try {
     const query = ingredients.join(",");
-    const response = await fetch(`/api/recipes?ingredients=${encodeURIComponent(query)}`);
-    const data = await response.json();
 
+    const res = await fetch(
+      `/api/recipes?ingredients=${encodeURIComponent(query)}`
+    );
+
+    if (!res.ok) {
+      throw new Error(`API error: ${res.status}`);
+    }
+
+    const data = await res.json();
     setRecipes(data.meals || []);
+  } catch (err) {
+    console.error("Search failed:", err);
+    alert("Search failed. Please try again.");
+  } finally {
     setLoading(false);
-  };
+  }
+};
+
 
   return (
     <div className="p-10 text-parisWine">
