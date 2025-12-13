@@ -5,25 +5,43 @@ function Favorites() {
   const [loading, setLoading] = useState(true);
 
   async function loadFavorites() {
-    const res = await fetch("http://localhost:3001/api/favorites");
-    const data = await res.json();
-    setFavorites(data.favorites || []);
-    setLoading(false);
+    try {
+      const res = await fetch("/api/favorites");
+
+      if (!res.ok) {
+        throw new Error("Failed to fetch favorites");
+      }
+
+      const data = await res.json();
+      setFavorites(data.favorites || []);
+    } catch (error) {
+      console.error("Error loading favorites:", error);
+      setFavorites([]);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function removeFavorite(id) {
-    const confirmDelete = window.confirm("Remove this recipe from favorites?");
+    const confirmDelete = window.confirm(
+      "Remove this recipe from favorites?"
+    );
     if (!confirmDelete) return;
 
-    const res = await fetch(`http://localhost:3001/api/favorites/${id}`, {
-      method: "DELETE",
-    });
+    try {
+      const res = await fetch(`/api/favorites/${id}`, {
+        method: "DELETE",
+      });
 
-    if (res.ok) {
-      // Reload list after delete
+      if (!res.ok) {
+        throw new Error("Failed to delete favorite");
+      }
+
+      // Reload favorites after deletion
       loadFavorites();
-    } else {
-      alert("Error removing favorite.");
+    } catch (error) {
+      console.error("Error removing favorite:", error);
+      alert("Error removing favorite. Please try again.");
     }
   }
 
@@ -31,17 +49,18 @@ function Favorites() {
     loadFavorites();
   }, []);
 
-  if (loading)
+  if (loading) {
     return (
       <div className="p-10 text-center text-parisWine text-xl italic">
-        Loading your favorites… 
+        Loading your favorites…
       </div>
     );
+  }
 
   return (
     <div className="p-10">
       <h1 className="text-5xl font-script font-bold text-parisWine mb-8 text-center">
-        Your Favorite Recipes 
+        Your Favorite Recipes
       </h1>
 
       {favorites.length === 0 && (

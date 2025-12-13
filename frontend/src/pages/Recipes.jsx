@@ -23,7 +23,7 @@ function Recipes() {
     setLoading(true);
 
     const query = ingredients.join(",");
-    const response = await fetch(`http://localhost:3001/api/recipes?ingredients=${query}`);
+    const response = await fetch(`/api/recipes?ingredients=${encodeURIComponent(query)}`);
     const data = await response.json();
 
     setRecipes(data.meals || []);
@@ -87,12 +87,12 @@ function Recipes() {
         <h2 className="text-3xl font-cafe mb-6">Suggested Recipes</h2>
 
         {loading && (
-          <div className="text-xl italic opacity-60">Whisking up recipes... 🥐</div>
+          <div className="text-xl italic opacity-60">Whisking up recipes... One moment!</div>
         )}
 
         {!loading && recipes.length === 0 && (
           <div className="text-parisWine opacity-60 italic">
-            No recipes yet — try searching above! 🥖
+            No recipes yet — try searching above! 
           </div>
         )}
 

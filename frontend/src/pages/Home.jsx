@@ -9,7 +9,7 @@ function Home() {
   // Load favorites from backend
   useEffect(() => {
     async function fetchFavorites() {
-      const res = await fetch("http://localhost:3001/api/favorites");
+      const res = await fetch("/api/favorites");
       const data = await res.json();
       setFavorites(data.favorites || []);
       setLoading(false);
